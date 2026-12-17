@@ -191,53 +191,23 @@ def install_real_photos(app,get_db):
     catalog=static/"images"/"real-samples"
     cache=static/"images"/"photo-search"
     sources=read_json(catalog/"sources.json") or {}
+    # StyleLane local replacements
+    local_files={'red casual sneakers': 'images/stylelane-local/10566011.jpg', 'black canvas sneakers': 'images/stylelane-local/1753082.jpg', 'red silk saree': 'images/stylelane-local/36951188.jpg', 'gold earrings': 'images/stylelane-local/7419523.jpg', 'pink floral maxi dress': 'images/stylelane-local/13363376.jpg'}
     def resolve(name):
+        path=local_files.get(norm(name))
+        if path and (static/path).is_file():
+            return {"file":path,"credit":"Pexels"}
+
         key=curated_key(name)
         if key in sources and (catalog/(key+".webp")).is_file():
             return {"file":"images/real-samples/"+key+".webp","credit":sources[key]["credit"]}
         digest=cache_id(name); meta=read_json(cache/(digest+".json"))
         if meta and (cache/(digest+".webp")).is_file():
             return {"file":"images/photo-search/"+digest+".webp","credit":meta.get("credit","Pexels")}
-        record=read_json(Path(app.instance_path)/"unsplash"/(digest+".json"))
-        if record and record.get("remote","").startswith("https://images.unsplash.com/") and record.get("profile","").startswith("https://unsplash.com/"):
-            return record
         return None
-    def unsplash(name, token):
-        headers={"Authorization":"Client-ID "+token,"Accept-Version":"v1"}
-        def get(url):
-            return fetch_bytes(url,headers,"api.unsplash.com",2000000,timeout=15)
-        def fashion_candidates():
-            seen=set()
-            for query in fashion_queries(name):
-                results=json.loads(get("https://api.unsplash.com/search/photos?"+urlencode(
-                    {"query":query,"per_page":30,"content_filter":"high"})))
-                for item in results.get("results",[]):
-                    if item.get("id") and item["id"] in seen:continue
-                    seen.add(item.get("id"))
-                    if item.get("premium") or item.get("plus"):continue
-                    if any(fashion_match(name,item.get(field) or "") for field in ("alt_description","description")):
-                        yield item
-        for item in fashion_candidates():
-            src=item["urls"]["small"]
-            if not src.startswith("https://images.unsplash.com/"):continue
-            user=item["user"]
-            profile=user["links"]["html"].split("?")[0]
-            if not profile.startswith("https://unsplash.com/"):continue
-            record={"remote":src,"credit":user["name"],
-                    "profile":profile+"?utm_source=stylelane&utm_medium=referral"}
-            get(item["links"]["download_location"])
-            folder=Path(app.instance_path)/"unsplash"
-            folder.mkdir(parents=True,exist_ok=True)
-            with tempfile.NamedTemporaryFile(dir=folder,mode="w",delete=False) as f:
-                json.dump(record,f)
-            Path(f.name).replace(folder/(cache_id(name)+".json"))
-            return "Unsplash photo selected"
-        return "No close Unsplash match"
     app.jinja_env.globals["stylelane_real_photo"]=resolve
     def search(name):
         if resolve(name): return "already matched"
-        key=os.environ.get("STYLELANE_UNSPLASH_KEY","").strip()
-        if key:return unsplash(name,key)
         token=os.environ.get("STYLELANE_PEXELS_API_KEY","").strip()
         if not token:return "photo search not configured"
         query=norm(name)
@@ -268,7 +238,7 @@ def install_real_photos(app,get_db):
     @app.after_request
     def auto_photo(response):
         from flask import request
-        if (not (os.environ.get("STYLELANE_PEXELS_API_KEY") or os.environ.get("STYLELANE_UNSPLASH_KEY")) or request.method!="POST"
+        if (not os.environ.get("STYLELANE_PEXELS_API_KEY") or request.method!="POST"
             or request.endpoint not in {"add_product","edit_product"} or response.status_code not in {302,303}):
             return response
         try:
@@ -281,8 +251,8 @@ def install_real_photos(app,get_db):
         return response
     @app.cli.command("refresh-stock-photos")
     def refresh_stock_photos():
-        if not (os.environ.get("STYLELANE_PEXELS_API_KEY") or os.environ.get("STYLELANE_UNSPLASH_KEY")):
-            print("Set STYLELANE_UNSPLASH_KEY first.");return
+        if not os.environ.get("STYLELANE_PEXELS_API_KEY"):
+            print("Local photos enabled. Optional online search requires STYLELANE_PEXELS_API_KEY.");return
         with closing(get_db()) as conn:
             products=conn.execute("SELECT name FROM products WHERE image IS NULL OR image=''").fetchall()
         for product in products:
