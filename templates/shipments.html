@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleLane | Shipment Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        h2 { color: #222; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        a, button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            background: #222;
+        }
+        .add { background: #198754; }
+        .delete { background: #dc3545; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #222; color: white; }
+        select {
+            padding: 8px;
+            margin-right: 5px;
+        }
+        .message { padding: 10px; margin: 10px 0; background: #eee; }
+        .empty { text-align: center; padding: 25px; }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-shipments">
+<div class="container">
+
+    <div class="top">
+        <h2>Shipment Management</h2>
+
+        {% if session.get('role') in ['admin', 'manager'] %}
+            <a class="add" href="{{ url_for('add_shipment') }}">
+                + Add Shipment
+            </a>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tracking Number</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Destination</th>
+                <th>Status</th>
+                {% if session.get('role') in ['admin', 'manager'] %}
+    <th>Update</th>
+    <th>Details</th>
+{% endif %}
+                {% if session.get('role') == 'admin' %}
+                    <th>Action</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for shipment in shipments %}
+            <tr>
+                <td>{{ shipment.id }}</td>
+                <td>{{ shipment.tracking_number }}</td>
+                <td>{{ shipment.product_name }}</td>
+                <td>{{ shipment.quantity }}</td>
+                <td>{{ shipment.destination }}</td>
+                <td>{{ shipment.status }}</td>
+
+                {% if session.get('role') in ['admin', 'manager'] %}
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('update_shipment', id=shipment.id) }}">
+                        <select name="status">
+                            {% for status in ['Pending', 'Processing', 'Shipped', 'Delivered'] %}
+                                <option value="{{ status }}"
+                                    {% if shipment.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                {% endif %}
+                {% if session.get('role') in ['admin', 'manager'] %}
+<td>
+    <a href="{{ url_for('shipment_details', id=shipment.id) }}">
+        View Details
+    </a>
+</td>
+{% endif %}
+
+                {% if session.get('role') == 'admin' %}
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('delete_shipment', id=shipment.id) }}"
+                          onsubmit="return confirm('Delete this shipment?');">
+                        <button class="delete" type="submit">Delete</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8" class="empty">No shipments found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ url_for('dashboard') }}">Back to Dashboard</a></p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,267 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track My Order - StyleLane</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .details p {
+            color: #475569;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            margin: 40px 0 20px;
+            position: relative;
+        }
+
+        .step {
+            text-align: center;
+            width: 25%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .circle {
+            width: 38px;
+            height: 38px;
+            margin: auto auto 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step.completed .circle {
+            background: #16a34a;
+        }
+
+        .step p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .cancelled {
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .shipment-status {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .no-shipment {
+            color: #64748b;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .step p {
+                font-size: 11px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-track-customer-order">
+
+<div class="container">
+
+    <a class="back" href="{{ url_for('customer_orders') }}">
+        ← Back to My Orders
+    </a>
+
+    <h1>Track My Order</h1>
+
+    <div class="card">
+        <h2>Order Information</h2>
+
+        <div class="details">
+            <div>
+                <p><strong>Order ID:</strong> #{{ order.order_id }}</p>
+                <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+            </div>
+
+            <div>
+                <p><strong>Order Date:</strong> {{ order.order_date }}</p>
+                <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(order.total_amount) }}</p>
+            </div>
+        </div>
+
+        <h3>Current Status: {{ order.status }}</h3>
+
+        {% if order.status == "Cancelled" %}
+            <p class="cancelled">This order has been cancelled.</p>
+        {% else %}
+
+            {% set statuses = ["Pending", "Processing", "Shipped", "Delivered"] %}
+            {% set current = statuses.index(order.status) if order.status in statuses else -1 %}
+
+            <div class="progress">
+                {% for status in statuses %}
+                <div class="step {% if loop.index0 <= current %}completed{% endif %}">
+                    <div class="circle">
+                        {% if loop.index0 <= current %}✓{% else %}{{ loop.index }}{% endif %}
+                    </div>
+                    <p>{{ status }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Shipment Information</h2>
+
+        {% if shipment %}
+
+            <div class="details">
+                <div>
+                    <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+                    <p><strong>Product:</strong> {{ shipment.product_name }}</p>
+                </div>
+
+                <div>
+                    <p><strong>Quantity:</strong> {{ shipment.quantity }}</p>
+                    <p><strong>Destination:</strong> {{ shipment.destination }}</p>
+                </div>
+            </div>
+
+            <p>
+                <strong>Shipment Status:</strong>
+                <span class="shipment-status">
+                    {{ shipment.status }}
+                </span>
+            </p>
+
+        {% else %}
+
+            <p class="no-shipment">
+                No shipment has been assigned to this order yet.
+                Please check again later.
+            </p>
+
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Ordered Products</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name or "Product unavailable" }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ "%.2f"|format(item.price) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+```

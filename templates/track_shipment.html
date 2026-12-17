@@ -1,0 +1,89 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Shipment | StyleLane</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            padding: 40px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 12px;
+            width: 100%;
+            margin-top: 12px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #222;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f4f5f7;
+            border-radius: 8px;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            background: #eee;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-track-shipment">
+
+<div class="container">
+
+    <h1>StyleLane Shipment Tracking</h1>
+    <p>Enter your tracking number to check your shipment.</p>
+
+    <form method="POST" action="{{ url_for('track_shipment') }}">
+        <input
+            type="text"
+            name="tracking_number"
+            placeholder="Enter tracking number"
+            required
+        >
+        <button type="submit">Track Shipment</button>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if shipment %}
+    <div class="result">
+        <h2>Shipment Details</h2>
+
+        <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+        <p><strong>Product:</strong> {{ shipment.product_name }}</p>
+        <p><strong>Quantity:</strong> {{ shipment.quantity }}</p>
+        <p><strong>Destination:</strong> {{ shipment.destination }}</p>
+        <p><strong>Current Status:</strong> {{ shipment.status }}</p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
+```

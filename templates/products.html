@@ -1,0 +1,190 @@
+{% from "product_image.html" import product_photo with context %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StyleLane - Product Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .add-btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .edit-btn {
+            color: #2563eb;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .message {
+            padding: 10px;
+            margin-top: 15px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .empty { text-align: center; padding: 25px; }
+        .product-thumb { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; display:block; }
+        tbody tr { transition: background .2s ease, transform .2s ease; }
+        tbody tr:hover { background: #f8fafc; }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-products">
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Product Management</h1>
+            <p>Manage your retail products</p>
+        </div>
+
+        <a href="{{ url_for('add_product') }}"
+           class="add-btn">
+            + Add Product
+        </a>
+    </div>
+
+    <!-- Success and error messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="sl-toolbar" data-filter-root><label class="sl-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search products or SKU..." aria-label="Search products" data-search></label><select aria-label="Category" data-category><option value="">All categories</option>{% for category in products|map(attribute='category')|unique|sort %}<option value="{{ category|lower }}">{{ category }}</option>{% endfor %}</select><span data-result-count class="sl-muted"></span></div>
+<!-- Product table -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody data-filter-list>
+
+            {% for product in products %}
+
+            <tr data-filter-item data-category="{{ product.category|lower }}" data-search-text="{{ product.name }} {{ product.category }} {{ product.sku }}">
+                <td>
+                    {{ product_photo(product, "product-thumb") }}
+                </td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>{{ product.quantity }}</td>
+
+                <td>
+                    <a class="edit-btn"
+                       href="{{ url_for('edit_product', id=product.id) }}">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('delete_product', id=product.id) }}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Delete this product?');">
+
+                        <button class="delete-btn" type="submit">
+                            Delete
+                        </button>
+
+                    </form>
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7" class="empty">
+                    No products available. Click Add Product to get started.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table><p hidden data-no-results class="sl-empty">No products match your search.</p>
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">
+    ← Back to Dashboard
+</a>
+
+</div>
+
+</body>
+</html>

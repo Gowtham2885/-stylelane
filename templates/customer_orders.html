@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | StyleLane</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            padding: 30px;
+            color: #172554;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .track-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .track-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .links {
+            margin-top: 25px;
+        }
+
+        .links a {
+            display: inline-block;
+            margin-right: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-customer-orders">
+
+<div class="container">
+
+    <h1>My Order History</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Order Date</th>
+                <th>Track Order</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>#{{ order.order_id }}</td>
+                <td>{{ order.product_name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>₹{{ order.price }}</td>
+                <td>₹{{ order.total_amount }}</td>
+
+                <td>
+                    {{ order.status }}
+
+                    {% if order.status == 'Pending' %}
+                        <form method="POST"
+                              action="{{ url_for('cancel_order', order_id=order.order_id) }}"
+                              style="margin-top:8px;">
+                            <button type="submit" class="cancel-btn">
+                                Cancel Order
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+
+                <td>{{ order.order_date }}</td>
+
+                <td>
+                    <a class="track-btn"
+                       href="{{ url_for('track_customer_order', order_id=order.order_id) }}">
+                        Track Order
+                    </a>
+                </td>
+            </tr>
+
+        {% else %}
+            <tr>
+                <td colspan="8" style="text-align:center;">
+                    You have not placed any orders yet.
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="links">
+        <a href="{{ url_for('place_order') }}">Place Another Order</a>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+
+</div>
+
+</body>
+</html>

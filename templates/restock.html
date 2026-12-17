@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleLane - Restock Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .ordered {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .restocked {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .back, .logout {
+            display: inline-block;
+            margin-top: 20px;
+            margin-right: 10px;
+            padding: 10px 16px;
+            background: #222;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .empty {
+            padding: 20px;
+            background: #f4f6f9;
+            margin-top: 20px;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-restock">
+
+<div class="container">
+
+    <h1>Restock Management</h1>
+
+    <p>Track and manage your product restock requests.</p>
+    <a href="{{ url_for('add_restock') }}"
+   style="display:inline-block; padding:12px 18px;
+   background:#2563eb; color:white; text-decoration:none;
+   border-radius:5px;">
+    + Create Restock Request
+</a>
+
+    {% if requests %}
+
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Requested Quantity</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Update Status</th>
+        </tr>
+
+        {% for item in requests %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.sku }}</td>
+            <td>{{ item.requested_quantity }}</td>
+            
+<td class="{{ item.status|lower }}">{{ item.status }}</td>
+<td>{{ item.created_at }}</td>
+
+<td>
+    {% if item.status != 'Restocked' %}
+    <form method="POST"
+          action="{{ url_for('update_restock', request_id=item.id) }}">
+
+        <select name="status" required>
+            <option value="Pending"
+                {% if item.status == 'Pending' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="Ordered"
+                {% if item.status == 'Ordered' %}selected{% endif %}>
+                Ordered
+            </option>
+
+            <option value="Restocked">Restocked</option>
+        </select>
+
+        <button type="submit">Update</button>
+    </form>
+    {% else %}
+        Completed
+    {% endif %}
+</td>
+
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Restock Requests Yet</h3>
+        <p>Your restock requests will appear here.</p>
+    </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('admin') }}" class="back">Back to Dashboard</a>
+    <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+
+</div>
+
+</body>
+</html>

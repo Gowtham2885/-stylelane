@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ 'Edit Vendor' if vendor else 'Add Vendor' }} - StyleLane</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-add-vendor">
+
+<div class="container">
+    <h1>{{ 'Edit Vendor' if vendor else 'Add New Vendor' }}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          action="{{ url_for('edit_vendor', vendor_id=vendor.id) if vendor else url_for('add_vendor') }}">
+
+        <label>Vendor Name</label>
+        <input type="text" name="vendor_name"
+               value="{{ vendor.vendor_name if vendor else '' }}" required>
+
+        <label>Contact Person</label>
+        <input type="text" name="contact_person"
+               value="{{ vendor.contact_person if vendor else '' }}" required>
+
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ vendor.email if vendor else '' }}" required>
+
+        <label>Phone</label>
+        <input type="text" name="phone"
+               value="{{ vendor.phone if vendor else '' }}" required>
+
+        <label>Address</label>
+        <textarea name="address" required>{{ vendor.address if vendor else '' }}</textarea>
+
+        <button type="submit">
+            {{ 'Update Vendor' if vendor else 'Save Vendor' }}
+        </button>
+    </form>
+
+    <a href="{{ url_for('vendors') }}">Back to Vendors</a>
+</div>
+
+</body>
+</html>

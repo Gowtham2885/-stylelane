@@ -1,0 +1,33 @@
+{# All automatic images are illustrative, not photographs of the exact product. #}
+{% macro normalized(value) -%}
+    {{- ' ' ~ (value|default('', true)|string|lower|replace('-', ' ')|replace('_', ' ')|replace('/', ' ')|replace('.', ' ')|replace(',', ' ')|replace('(', ' ')|replace(')', ' ')|replace('&', ' ')) ~ ' ' -}}
+{%- endmacro %}
+
+{% macro image_key(product) -%}
+    {%- set rules = [["tshirt", ["t shirt", "t shirts", "tshirt", "tshirts", "tee", "tees", "polo", "polos"]], ["hoodie", ["hoodie", "hoodies", "sweatshirt", "sweatshirts"]], ["jeans", ["jeans", "jean", "denim pants", "denim trousers"]], ["formal-shoes", ["formal shoes", "dress shoes", "loafers", "loafer", "oxford shoes"]], ["sneakers", ["sneaker", "sneakers", "trainers", "trainer", "running shoes", "sports shoes", "footwear", "shoe", "shoes"]], ["backpack", ["backpack", "backpacks", "rucksack", "rucksacks", "school bag", "laptop bag"]], ["handbag", ["handbag", "handbags", "purse", "purses", "tote", "totes", "bag", "bags"]], ["watch", ["watch", "watches", "wristwatch", "wristwatches"]], ["sunglasses", ["sunglasses", "eyewear", "glasses"]], ["belt", ["belt", "belts"]], ["skirt", ["skirt", "skirts"]], ["jacket", ["jacket", "jackets", "blazer", "blazers", "coat", "coats", "outerwear"]], ["sweater", ["sweater", "sweaters", "cardigan", "cardigans", "knitwear", "jumper", "jumpers", "pullover"]], ["dress", ["dress", "dresses", "gown", "gowns", "frock", "frocks"]], ["trousers", ["trouser", "trousers", "pants", "pant", "chinos", "chino"]], ["shirt", ["shirt", "shirts", "blouse", "blouses", "top", "tops", "tunics", "tunic", "button down"]]] -%}
+    {%- set result = namespace(key='placeholder') -%}
+    {%- for source in [product.name, product.category] -%}
+        {%- set words = normalized(source) -%}
+        {%- for key, terms in rules -%}
+            {%- for term in terms -%}
+                {%- if result.key == 'placeholder' and (' ' ~ term ~ ' ') in words -%}
+                    {%- set result.key = key -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endfor -%}
+    {%- endfor -%}
+    {{- result.key -}}
+{%- endmacro %}
+
+{% macro product_photo(product, css_class='', style='') -%}
+    {%- set key = image_key(product) -%}
+    {%- set automatic = url_for('static', filename='images/automatic/' ~ key ~ '.webp') -%}
+    {%- set custom = product.image|default('', true) -%}
+    <img class="{{ css_class }}" {% if style %}style="{{ style }}"{% endif %}
+         src="{{ url_for('static', filename='images/products/' ~ custom) if custom else automatic }}"
+         alt="{{ product.name }}{% if not custom %} ({{ 'image unavailable' if key == 'placeholder' else 'illustrative image' }}){% endif %}"
+         title="{{ 'Product image' if custom else ('Image unavailable' if key == 'placeholder' else 'Illustrative product image') }}"
+         loading="lazy" decoding="async"
+         data-fallback="{{ automatic }}"
+         onerror="this.onerror=null; this.src=this.dataset.fallback; this.title='Illustrative image or placeholder';">
+{%- endmacro %}

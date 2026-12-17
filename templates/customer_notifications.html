@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Notifications - StyleLane</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .notification {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #333;
+        }
+
+        .unread {
+            border-left-color: #007bff;
+            background: #eef5ff;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        button {
+            background: #333;
+            color: white;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #333;
+            text-decoration: none;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-customer-notifications">
+
+<div class="container">
+
+    <h1>My Notifications</h1>
+
+    <p><a href="/customer">← Back to Dashboard</a></p>
+    <form method="POST" action="{{ url_for('mark_all_notifications_read') }}">
+    <button type="submit">
+        Mark All as Read
+    </button>
+</form>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+            <div class="notification {% if not notification.is_read %}unread{% endif %}">
+
+                <p>{{ notification.message }}</p>
+
+                <div class="date">
+                    {{ notification.created_at }}
+                </div>
+
+                {% if notification.is_read %}
+
+                    <p class="status">✓ Read</p>
+
+                {% else %}
+
+                    <p class="status">Unread</p>
+
+                    <form method="POST"
+                          action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+
+                        <button type="submit">Mark as Read</button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+
+        <p>No notifications yet.</p>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

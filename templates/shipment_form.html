@@ -1,0 +1,74 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StyleLane - Add Shipment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-shipment-form">
+
+    <h1>Add New Shipment</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p style="color: red; font-weight: bold;">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endwith %}
+
+    <form method="POST">
+
+
+        <label>Customer Order ID (Optional):</label><br>
+        <input type="number" name="order_id" min="1">
+        <br><br>
+
+        <label>Tracking Number:</label><br>
+        <input type="text" name="tracking_number" required>
+        <br><br>
+
+        <label>Product Name:</label><br>
+        <input type="text" name="product_name" required>
+        <br><br>
+
+        <label>Quantity:</label><br>
+        <input type="number" name="quantity" min="1" required>
+        <br><br>
+
+        <label>Destination:</label><br>
+        <input type="text" name="destination" required>
+        <br><br>
+
+        <label>Assign Vendor:</label><br>
+        <select name="vendor_id" required>
+            <option value="">Select Vendor</option>
+            {% for vendor in vendors %}
+                <option value="{{ vendor.id }}">
+                    {{ vendor.vendor_name }} - {{ vendor.email }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Shipment Status:</label><br>
+        <select name="status">
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+        </select>
+        <br><br>
+
+        <button type="submit">Save Shipment</button>
+
+    </form>
+
+    <br>
+    <a href="/shipments">Back to Shipments</a>
+
+</body>
+</html>
+```

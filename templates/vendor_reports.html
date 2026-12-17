@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleLane | Vendor Reports</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            color: #263238;
+        }
+
+        header {
+            background: #202c3c;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563a6;
+            text-decoration: none;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #eef1f5;
+        }
+
+        .empty {
+            color: #777;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-vendor-reports">
+
+<header>
+    <h1>StyleLane - Vendor Performance Reports</h1>
+    <p>Shipment performance overview</p>
+</header>
+
+<div class="container">
+
+    <a href="{{ url_for('admin') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+    <div class="section">
+        <h2>Vendor Performance</h2>
+
+        <table>
+            <tr>
+                <th>Vendor</th>
+                <th>Total Shipments</th>
+                <th>Delivered</th>
+                <th>Pending</th>
+            </tr>
+
+            {% for vendor in vendor_performance %}
+            <tr>
+                <td>{{ vendor.vendor_name }}</td>
+                <td>{{ vendor.total_shipments }}</td>
+                <td>{{ vendor.delivered_shipments or 0 }}</td>
+                <td>{{ vendor.pending_shipments or 0 }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="empty">
+                    No vendor performance data available.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

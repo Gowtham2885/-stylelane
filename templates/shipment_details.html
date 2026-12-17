@@ -1,0 +1,56 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shipment Details - StyleLane</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-shipment-details">
+
+    <h1>Shipment Details</h1>
+
+    <a href="{{ url_for('shipments') }}">Back to Shipments</a>
+
+    <hr>
+
+    <h2>Shipment Information</h2>
+
+    <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+    <p><strong>Product:</strong> {{ shipment.product_name }}</p>
+    <p><strong>Quantity:</strong> {{ shipment.quantity }}</p>
+    <p><strong>Destination:</strong> {{ shipment.destination }}</p>
+    <p><strong>Vendor:</strong> {{ shipment.vendor_name or 'Not Assigned' }}</p>
+    <p><strong>Current Status:</strong> {{ shipment.status }}</p>
+
+    <hr>
+
+    <h2>Shipment Update History</h2>
+
+    {% if history %}
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Previous Status</th>
+            <th>New Status</th>
+            <th>Updated By</th>
+            <th>Date & Time</th>
+        </tr>
+
+        {% for item in history %}
+        <tr>
+            <td>{{ item.old_status }}</td>
+            <td>{{ item.new_status }}</td>
+            <td>{{ item.updated_by }}</td>
+            <td>{{ item.updated_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>No shipment updates available.</p>
+    {% endif %}
+
+</body>
+</html>
+```

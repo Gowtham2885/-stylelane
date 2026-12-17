@@ -1,0 +1,498 @@
+{% from "product_image.html" import product_photo with context %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StyleLane | Admin Reports</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            color: #263238;
+        }
+
+        header {
+            background: #202c3c;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563a6;
+            text-decoration: none;
+        }
+
+        /* Date Filter */
+        .date-filter {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .date-filter h2 {
+            margin-top: 0;
+        }
+
+        .filter-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .filter-button {
+            background: #2563a6;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .clear-button {
+            background: #6c757d;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .card h3 {
+            color: #555;
+            font-size: 15px;
+        }
+
+        .value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2563a6;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #eef1f5;
+        }
+
+        .empty {
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 18px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .filter-fields {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-admin-reports">
+
+<header>
+    <h1>StyleLane - Admin Reports</h1>
+    <p>Sales and Inventory Overview</p>
+</header>
+
+<div class="container">
+
+    <a href="{{ url_for('admin') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+    <!-- Date Range Filter -->
+    <div class="date-filter">
+
+        <h2>Filter Sales Reports</h2>
+
+        <form method="GET" action="{{ url_for('admin_reports') }}">
+            <a href="{{ url_for('export_admin_reports',
+    start_date=start_date,
+    end_date=end_date) }}"
+   class="clear-button"
+   style="background: #198754; display: inline-block; margin-top: 15px;">
+
+    Download Excel Report
+
+</a>
+<a href="{{ url_for('export_admin_reports_pdf',
+    start_date=start_date,
+    end_date=end_date) }}"
+   class="clear-button"
+   style="background: #dc3545; display: inline-block; margin-top: 15px;">
+
+    Download PDF Report
+
+</a>
+
+            <div class="filter-fields">
+
+                <div class="filter-group">
+                    <label for="start_date">Start Date</label>
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        value="{{ start_date or '' }}"
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="end_date">End Date</label>
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        value="{{ end_date or '' }}"
+                    >
+                </div>
+
+                <button type="submit" class="filter-button">
+                    Apply Filter
+                </button>
+
+                <a href="{{ url_for('admin_reports') }}"
+                   class="clear-button">
+                    Clear Filter
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Sales Revenue</h3>
+            <div class="value">
+                ₹{{ "%.2f"|format(total_revenue or 0) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <div class="value">{{ total_orders or 0 }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Inventory Value</h3>
+            <div class="value">
+                ₹{{ "%.2f"|format(inventory_value or 0) }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Best-Selling Products -->
+    <div class="section">
+
+        <h2>Best-Selling Products</h2>
+
+        <div class="chart-container">
+            <canvas id="bestSellersChart"></canvas>
+        </div>
+
+        <h3>Best-Selling Products Details</h3>
+
+        <table>
+            <tr>
+                <th>Product</th>
+                <th>Units Sold</th>
+            </tr>
+
+            {% for product in best_sellers %}
+            <tr>
+                <td><span class="sl-table-product">{{ product_photo(product,"sl-table-thumb") }}<span>{{ product.name }}</span></span></td>
+                <td>{{ product.total_sold }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2" class="empty">
+                    No sales data available.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+    <!-- Monthly Sales -->
+    <div class="section">
+
+        <h2>Monthly Sales Revenue Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="monthlySalesChart"></canvas>
+        </div>
+
+        <h3>Monthly Sales Details</h3>
+
+        <table>
+            <tr>
+                <th>Month</th>
+                <th>Revenue</th>
+            </tr>
+
+            {% for sale in monthly_sales %}
+            <tr>
+                <td>{{ sale.month }}</td>
+                <td>₹{{ "%.2f"|format(sale.revenue or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2" class="empty">
+                    No monthly sales available.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+    <!-- Low Stock Products -->
+    <div class="section">
+
+        <h2>Low Stock Products</h2>
+
+        <table>
+            <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for product in low_stock_products %}
+            <tr>
+                <td><span class="sl-table-product">{{ product_photo(product,"sl-table-thumb") }}<span>{{ product.name }}</span></span></td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.quantity }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="empty">
+                    No low-stock products.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Report Data -->
+<script id="report-data" type="application/json">
+{
+    "monthlyLabels": {{ monthly_labels | tojson }},
+    "monthlyRevenues": {{ monthly_revenues | tojson }},
+    "bestSellerLabels": {{ best_seller_labels | tojson }},
+    "bestSellerQuantities": {{ best_seller_quantities | tojson }}
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const reportDataElement =
+        document.getElementById('report-data');
+
+    if (!reportDataElement) {
+        console.error("Report data element not found.");
+        return;
+    }
+
+    const reportData = JSON.parse(
+        reportDataElement.textContent
+    );
+
+    const monthlyLabels = reportData.monthlyLabels;
+    const monthlyRevenues = reportData.monthlyRevenues;
+
+    const bestSellerLabels = reportData.bestSellerLabels;
+    const bestSellerQuantities =
+        reportData.bestSellerQuantities;
+
+    if (typeof Chart === 'undefined') {
+        console.error("Chart.js failed to load.");
+        return;
+    }
+
+    // Monthly Sales Chart
+    const monthlyChartElement =
+        document.getElementById('monthlySalesChart');
+
+    if (monthlyChartElement) {
+        new Chart(monthlyChartElement, {
+            type: 'bar',
+
+            data: {
+                labels: monthlyLabels,
+
+                datasets: [{
+                    label: 'Monthly Revenue (₹)',
+                    data: monthlyRevenues,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Revenue (₹)'
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Month'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Best-Selling Products Chart
+    const bestSellersChartElement =
+        document.getElementById('bestSellersChart');
+
+    if (bestSellersChartElement) {
+        new Chart(bestSellersChartElement, {
+            type: 'bar',
+
+            data: {
+                labels: bestSellerLabels,
+
+                datasets: [{
+                    label: 'Units Sold',
+                    data: bestSellerQuantities,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: 'Units Sold'
+                        }
+                    },
+
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Product'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>

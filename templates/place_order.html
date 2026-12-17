@@ -1,0 +1,77 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Place Order | StyleLane</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            padding: 40px;
+        }
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        select, input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background: #222;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-app sl-place-order">
+<div class="container">
+
+    <h1>Place Your Order</h1>
+    <p>Select a product and quantity.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if products %}
+    <form method="POST" action="{{ url_for('place_order') }}">
+
+        <label>Select Product:</label>
+        <select name="product_id" required>
+            <option value="">Choose a product</option>
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.name }} - ₹{{ product.price }}
+                    (Stock: {{ product.quantity }})
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Quantity:</label>
+        <input type="number" name="quantity" min="1" required>
+
+        <button type="submit">Place Order</button>
+    </form>
+    {% else %}
+        <p>No products currently available.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('customer_orders') }}">View My Orders</a></p>
+
+</div>
+</body>
+</html>
+```

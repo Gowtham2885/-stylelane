@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StyleLane | Inventory in motion</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-motion.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-neon.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/stylelane-motion.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/stylelane-neon.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-signature.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-signature.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-home sl-cinematic nl-home sg-home">
+<div class="sg-progress" aria-hidden="true"><i></i></div><header class="nl-hero-shell" data-nl-spotlight>
+<div class="nl-aurora" aria-hidden="true"></div><canvas class="nl-stars" aria-hidden="true"></canvas>
+<nav class="nl-nav">
+<a class="cm-brand" href="{{ url_for('home') }}"><span class="cm-logo"><i></i><i></i><i></i></span>StyleLane<span>.</span></a>
+<div class="nl-nav-links"><a href="#platform">Platform</a><a href="#collections">Collections</a><button type="button" class="sg-motion-toggle" data-sg-motion aria-pressed="false" aria-label="Pause animations"><span aria-hidden="true">Ⅱ</span><span class="sg-motion-label">Pause motion</span></button><a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="nl-nav-cta">{{ 'Dashboard' if session.get('user_id') else 'Sign in' }} ↗</a></div>
+</nav>
+<div class="sg-hero-layout"><div class="nl-hero-copy">
+<p class="nl-overline"><i></i> Retail inventory management</p>
+<h1><span class="sg-title-line">Inventory</span><span class="sg-title-line">management,</span><span class="sg-accent-line">reimagined.</span></h1>
+<p>Manage products, monitor stock levels and track shipments in one workspace.</p>
+<a class="nl-cta" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">Open workspace <span aria-hidden="true">↗</span></a><a class="sg-secondary" href="#platform">See how it works <span aria-hidden="true">↓</span></a>
+</div>
+<div class="nl-demo-wrap" data-sg-demo>
+<div class="nl-tabs" role="tablist" aria-label="Dashboard preview views">
+<button type="button" role="tab" id="nl-tab-dashboard" data-nl-tab="dashboard" aria-controls="nl-panel-dashboard" aria-selected="true">Overview</button>
+<button type="button" role="tab" id="nl-tab-inventory" data-nl-tab="inventory" aria-controls="nl-panel-inventory" aria-selected="false" tabindex="-1">Inventory</button>
+<button type="button" role="tab" id="nl-tab-analytics" data-nl-tab="analytics" aria-controls="nl-panel-analytics" aria-selected="false" tabindex="-1">Analytics</button>
+<button type="button" role="tab" id="nl-tab-vendors" data-nl-tab="vendors" aria-controls="nl-panel-vendors" aria-selected="false" tabindex="-1">Suppliers</button>
+</div>
+<div class="nl-scene" data-nl-tilt>
+<div class="nl-floor" aria-hidden="true"></div><div class="nl-orbit" aria-hidden="true"></div><div class="nl-orbit nl-orbit-back" aria-hidden="true"></div>
+<div class="nl-float-card nl-float-left"><div class="nl-float-img"><img alt="Cotton shirt sample" src="{{ url_for('static',filename='images/automatic/shirt.webp') }}"></div><strong>Cotton shirt</strong><small><i></i> In stock</small></div>
+<div class="nl-float-card nl-float-right"><div class="nl-float-img"><img alt="Sneakers sample" src="{{ url_for('static',filename='images/automatic/sneakers.webp') }}"></div><strong>Classic sneakers</strong><small><i></i> In stock</small></div>
+<div class="nl-float-stat nl-float-stat-low" aria-hidden="true"><span class="nl-stat-icon">↗</span><div><strong>Stock visibility</strong><small>Track each SKU</small></div></div>
+<div class="nl-float-stat nl-float-stat-high" aria-hidden="true"><div class="nl-mini-ring"><i></i></div><div><strong>Stock overview</strong><small>Sample analytics</small></div></div>
+<div class="nl-window-float">
+<div class="nl-window">
+<div class="nl-window-bar"><span class="nl-dots"><i></i><i></i><i></i></span><span>StyleLane / Workspace</span><span class="nl-demo-label">Interactive preview</span></div>
+<div class="nl-window-body">
+<aside class="nl-preview-side" aria-hidden="true"><span class="nl-preview-logo">S.</span><span class="nl-side-active">▦ &nbsp; Overview</span><span>◫ &nbsp; Products</span><span>◈ &nbsp; Inventory</span><span>↗ &nbsp; Shipments</span><span>◇ &nbsp; Suppliers</span></aside>
+<div class="nl-panels">
+<section id="nl-panel-dashboard" role="tabpanel" aria-labelledby="nl-tab-dashboard" data-nl-panel="dashboard">
+<div class="nl-panel-title"><div><h2>Inventory overview</h2><p>Example workspace</p></div><span class="nl-status">● &nbsp; Sample data</span></div>
+<div class="nl-metrics"><div><small>Products</small><strong>128</strong></div><div><small>Available stock</small><strong>1,248</strong></div><div><small>Low stock</small><strong>12</strong></div></div>
+<div class="nl-chart-box"><div class="nl-chart-heading"><span>Stock activity</span><small>Example trend</small></div><div class="nl-bars">
+{% for v in [32,47,38,68,56,79,64,86,75,96,82,100] %}<div style="--v:{{ v }}%;--i:{{ loop.index }}"><i></i></div>{% endfor %}
+</div><div class="nl-chart-axis"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div></div>
+</section>
+<section id="nl-panel-inventory" role="tabpanel" aria-labelledby="nl-tab-inventory" data-nl-panel="inventory" hidden>
+<div class="nl-panel-title"><div><h2>Product catalog</h2><p>Example inventory</p></div><span class="nl-status">● &nbsp; Sample data</span></div>
+<div class="nl-preview-products">{% for key,label,status in [('handbag','Everyday tote','In stock'),('shirt','Cotton shirt','Low stock'),('sneakers','Classic sneakers','In stock'),('jacket','Tailored jacket','In stock'),('jeans','Straight denim','In stock'),('watch','Minimal watch','Low stock')] %}<article style="--i:{{ loop.index }}"><img src="{{ url_for('static',filename='images/automatic/' ~ key ~ '.webp') }}" alt="{{ label }}"><strong>{{ label }}</strong><small class="{{ 'nl-warn' if status=='Low stock' else '' }}">{{ status }}</small></article>{% endfor %}</div>
+</section>
+<section id="nl-panel-analytics" role="tabpanel" aria-labelledby="nl-tab-analytics" data-nl-panel="analytics" hidden>
+<div class="nl-panel-title"><div><h2>Stock analytics</h2><p>Example category distribution</p></div><span class="nl-status">● &nbsp; Sample data</span></div>
+<div class="nl-analytics"><div class="nl-large-ring"><span>72%<small>Available</small></span></div><div class="nl-breakdown">{% for name,pct in [('Clothing',84),('Footwear',65),('Accessories',48),('Denim',72)] %}<div><span>{{ name }}</span><small>{{ pct }}%</small><i style="--v:{{ pct }}%"></i></div>{% endfor %}</div></div>
+</section>
+<section id="nl-panel-vendors" role="tabpanel" aria-labelledby="nl-tab-vendors" data-nl-panel="vendors" hidden>
+<div class="nl-panel-title"><div><h2>Supplier overview</h2><p>Example shipment progress</p></div><span class="nl-status">● &nbsp; Sample data</span></div>
+<div class="nl-suppliers">{% for name,status in [('Cotton collection','Dispatched'),('Denim collection','In transit'),('Footwear collection','Delivered'),('Accessories collection','Pending')] %}<div><span class="nl-supplier-symbol">◇</span><strong>{{ name }}</strong><small>{{ status }}</small></div>{% endfor %}</div>
+</section>
+</div></div></div>
+</div>
+</div>
+<div class="sg-demo-controls"><p class="nl-preview-note">Interactive preview · illustrative data</p><button type="button" class="sg-play" data-sg-play aria-pressed="false"><span aria-hidden="true">▷</span> Play tour</button></div>
+</div></div>
+<div class="sg-hero-foot"><a href="#platform">Scroll to explore <span>↓</span></a></div>
+</header>
+<main class="nl-main sg-main">
+<section id="platform" class="nl-section sg-platform">
+<div class="sg-platform-layout" data-cm-reveal>
+<div class="sg-platform-copy"><h2>Stock, suppliers<br>and orders.</h2><p>Review inventory, identify low-stock products and follow customer orders.</p><a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="sg-ink-cta">Enter workspace ↗</a></div>
+<div class="sg-stack" aria-label="Illustrative collection cards"><div class="sg-stack-aura"></div>{% for key,label in [('shirt','Cotton shirt'),('handbag','Everyday tote'),('sneakers','Classic sneakers')] %}<article class="sg-stack-card sg-stack-{{ loop.index }}" style="--j:{{ loop.index }}"><img src="{{ url_for('static',filename='images/automatic/' ~ key ~ '.webp') }}" alt="{{ label }}"><strong>{{ label }}</strong><small>Sample product</small></article>{% endfor %}<span class="sg-stack-caption">Product catalog preview</span></div>
+</div>
+
+<div class="nl-feature-grid">{% for icon,title,description in [('▦','Inventory management','Add products, manage quantities and monitor availability.'),('↘','Low-stock alerts','Identify supplies that need replenishment.'),('↗','Shipment tracking','Follow deliveries from dispatch to destination.'),('◇','Vendor coordination','Manage suppliers and vendor operations.')] %}<article class="nl-glass-card" data-nl-hover data-cm-reveal><span class="nl-feature-icon">{{ icon }}</span><h3>{{ title }}</h3><p>{{ description }}</p></article>{% endfor %}</div>
+</section>
+<section id="collections" class="nl-section nl-collection-section">
+<div class="nl-section-title" data-cm-reveal><h2>Browse categories</h2></div>
+<div class="nl-catalog">{% for key,label in [('shirt','Clothing'),('jeans','Denim'),('sneakers','Footwear'),('handbag','Accessories')] %}<a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="nl-catalog-card" data-nl-hover data-cm-reveal><div class="nl-catalog-image"><img src="{{ url_for('static',filename='images/automatic/' ~ key ~ '.webp') }}" alt="{{ label }} sample"></div><span>{{ label }} <b>↗</b></span></a>{% endfor %}</div>
+</section>
+<section class="nl-final" data-cm-reveal><div class="sg-spotlight-beam" aria-hidden="true"></div><div class="nl-final-orbit" aria-hidden="true"></div><div class="nl-orbit-products" aria-hidden="true">{% for key in ['handbag','sneakers','watch','jacket'] %}<span style="--j:{{ loop.index0 }}"><img src="{{ url_for('static',filename='images/automatic/' ~ key ~ '.webp') }}" alt=""></span>{% endfor %}</div><div class="nl-final-card"><h2>Ready to manage inventory?</h2><a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="nl-cta">Open workspace ↗</a></div></section>
+</main>
+<footer class="cm-footer"><a class="cm-brand" href="{{ url_for('home') }}">StyleLane<span>.</span></a><span>© 2026 StyleLane</span></footer>
+</body></html>

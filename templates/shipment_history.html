@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment History - StyleLane</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #263238;
+            color: white;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #263238;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+
+<body class="sl-app sl-shipment-history">
+
+<div class="container">
+
+    <h1>Shipment History</h1>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tracking Number</th>
+                    <th>Product</th>
+                    <th>Previous Status</th>
+                    <th>New Status</th>
+                    <th>Updated By</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.tracking_number }}</td>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.old_status }}</td>
+                    <td>{{ item.new_status }}</td>
+                    <td>{{ item.updated_by }}</td>
+                    <td>{{ item.updated_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No shipment history available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

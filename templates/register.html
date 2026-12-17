@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account | StyleLane</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-pro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-signature.css') }}">
+<script defer src="{{ url_for('static', filename='js/stylelane-pro.js') }}"></script>
+<style>.sl-register .sl-login-form{margin:24px auto}.sl-register .sl-login-form h1{font-size:clamp(30px,3vw,42px)}.sl-register .sl-login-form label{margin-top:12px}.sl-register .sl-login-form form{margin-top:18px}.sl-register .sl-full{margin-top:20px}.sl-register .sl-register-note{margin-top:17px;text-align:center;font-size:14px}.sl-register .sl-register-note a{color:#8debf2;font-weight:650;text-decoration:underline}.sl-register .sl-login-image{position:sticky;top:0;max-height:100vh}.sl-register .sl-login-content{padding-top:28px;padding-bottom:28px}.sl-register .sl-register-note{color:#aebbd6}@media(max-width:760px){.sl-register .sl-login-image{position:static;max-height:none}.sl-register .sl-login-form{margin:18px auto}}</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stylelane-refined.css') }}">
+</head>
+<body class="sl-login sl-register"><main class="sl-login-shell">
+<section class="sl-login-image"><a class="sl-brand" href="{{ url_for('home') }}"><span class="sl-logo">S</span>StyleLane.</a><div><h1>Find your style.<br>Stay connected.</h1><p>Explore the collection and keep track of your orders.</p></div></section>
+<section class="sl-login-content"><a class="sl-link" href="{{ url_for('login') }}">← Back to sign in</a>
+<div class="sl-login-form"><h1>Create your account</h1><p class="sl-muted">Create a customer account to browse products and manage orders.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="sl-alert" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+<form method="POST" action="{{ url_for('register') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="name">Full name</label><input id="name" type="text" name="name" value="{{ name }}" placeholder="Enter your full name" autocomplete="name" minlength="2" maxlength="100" required>
+<label for="email">Email address</label><input id="email" type="email" name="email" value="{{ email }}" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+<label for="password">Password</label><div class="sl-password"><input id="password" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" data-password="password" aria-label="Show password">Show</button></div>
+<label for="confirm_password">Confirm password</label><div class="sl-password"><input id="confirm_password" name="confirm_password" type="password" placeholder="Re-enter your password" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" data-password="confirm_password" aria-label="Show password">Show</button></div>
+<button class="sl-btn sl-btn-primary sl-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+</form>
+<p class="sl-register-note">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</div><small class="sl-muted">© 2026 StyleLane</small>
+</section></main></body></html>
