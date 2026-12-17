@@ -14,3 +14,10 @@ improve_sneakers.py
 move.py
 database/*.db
 stylelane_local_photos.py
+
+__pycache__/
+*.pyc
+*_backup_*/
+.vscode/
+.env
+*.bak
