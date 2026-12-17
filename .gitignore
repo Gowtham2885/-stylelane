@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.bak
+*.before_footer
+instance/
+*.db
+*.pem
+enable_real_product_photos*.py
+enable_stylelane_sms*.py
+enable_unsplash.py
+improve_sneakers.py
+move.py

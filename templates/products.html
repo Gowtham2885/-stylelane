@@ -1,4 +1,4 @@
-{% from "product_image.html" import product_photo with context %}
+{% set credits_below=true %}{% from "product_image.html" import product_photo with context %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -186,5 +186,21 @@
 
 </div>
 
+
+{% set credits = namespace(first=true) %}
+{% for p in products if not p.image %}
+  {% set pic = stylelane_real_photo(p.name) %}
+  {% if pic and pic.remote %}
+    {% if credits.first %}
+      <section style="margin:24px;padding:16px;font-size:13px">
+      <h3>Photo credits</h3>
+      {% set credits.first=false %}
+    {% endif %}
+    <div>{{ p.sku }} · {{ p.name }} —
+    <a href="{{ pic.profile }}">{{ pic.credit }}</a> on
+    <a href="https://unsplash.com/?utm_source=stylelane&amp;utm_medium=referral">Unsplash</a></div>
+  {% endif %}
+{% endfor %}
+{% if not credits.first %}</section>{% endif %}
 </body>
 </html>

@@ -248,6 +248,16 @@ def init_db():
 # Initialize database
 init_db()
 
+# STYLELANE_SMS_INTEGRATION
+from stylelane_sms import install_sms
+install_sms(app, get_db)
+
+
+# STYLELANE_REAL_PHOTOS_INTEGRATION
+from stylelane_real_photos import install_real_photos
+install_real_photos(app, get_db)
+
+
 
 # --------------------------------------------------
 # LOGIN PROTECTION

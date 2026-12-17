@@ -1,0 +1,23 @@
+Real stock photographs for a fictional demonstration catalog. Not verified SKU photographs.
+Pexels license: https://www.pexels.com/license/
+
+denim-jacket: Mikael Monjour / Pexels — https://www.pexels.com/photo/11096066/
+beige-hoodie: Monstera Production / Pexels — https://www.pexels.com/photo/6311507/
+black-running-shoes: pedro furtado / Pexels — https://www.pexels.com/photo/29096394/
+olive-shirt: Ron Lach / Pexels — https://www.pexels.com/photo/9594952/
+floral-dress: Taylor Thompson / Pexels — https://www.pexels.com/photo/36213224/
+black-belt: Tima Miroshnichenko / Pexels — https://www.pexels.com/photo/6765642/
+black-tshirt: Hanna Pad / Pexels — https://www.pexels.com/photo/8532616/
+white-oversized-tshirt: MART PRODUCTION / Pexels — https://www.pexels.com/photo/8217431/
+white-tshirt: Angela Roma / Pexels — https://www.pexels.com/photo/7319172/
+blue-jeans: Mica Asato / Pexels — https://www.pexels.com/photo/1082528/
+white-sneakers: José Martin Segura Benites / Pexels — https://www.pexels.com/photo/27008322/
+brown-handbag: pedro furtado / Pexels — https://www.pexels.com/photo/32498584/
+black-backpack: Erik Mclean / Pexels — https://www.pexels.com/photo/9321607/
+black-cargo: Ahmed / Pexels — https://www.pexels.com/photo/17037283/
+black-polo: Amreet Pandey / Pexels — https://www.pexels.com/photo/24509673/
+beige-trench: Arina Krasnikova / Pexels — https://www.pexels.com/photo/5424917/
+sunglasses: ALOK DAS / Pexels — https://www.pexels.com/photo/31259697/
+red-tshirt: Natalia Goryaeva / Pexels — https://www.pexels.com/photo/9940948/
+brown-belt: cottonbro studio / Pexels — https://www.pexels.com/photo/6654763/
+blue-shirt: MART PRODUCTION / Pexels — https://www.pexels.com/photo/9558723/

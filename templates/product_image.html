@@ -19,15 +19,37 @@
     {{- result.key -}}
 {%- endmacro %}
 
-{% macro product_photo(product, css_class='', style='') -%}
+
+{%- macro safe_sample_key(product) -%}
     {%- set key = image_key(product) -%}
-    {%- set automatic = url_for('static', filename='images/automatic/' ~ key ~ '.webp') -%}
-    {%- set custom = product.image|default('', true) -%}
-    <img class="{{ css_class }}" {% if style %}style="{{ style }}"{% endif %}
-         src="{{ url_for('static', filename='images/products/' ~ custom) if custom else automatic }}"
-         alt="{{ product.name }}{% if not custom %} ({{ 'image unavailable' if key == 'placeholder' else 'illustrative image' }}){% endif %}"
-         title="{{ 'Product image' if custom else ('Image unavailable' if key == 'placeholder' else 'Illustrative product image') }}"
-         loading="lazy" decoding="async"
-         data-fallback="{{ automatic }}"
-         onerror="this.onerror=null; this.src=this.dataset.fallback; this.title='Illustrative image or placeholder';">
+    {%- set words = normalized(product.name) -%}
+    {%- set known = {'tshirt':['white'], 'jeans':['blue'], 'hoodie':['grey','gray'], 'sneakers':['white'], 'handbag':['brown','tan'], 'backpack':['black'], 'shirt':['blue'], 'dress':['black'], 'belt':['brown'], 'jacket':['navy','black']} -%}
+    {%- set colors = ['black','white','blue','navy','brown','tan','beige','cream','green','olive','red','pink','purple','yellow','orange','grey','gray','silver','gold','maroon','burgundy','teal','khaki'] -%}
+    {%- set state = namespace(ok=true) -%}
+    {%- for color in colors -%}
+        {%- if (' ' ~ color ~ ' ') in words and color not in known.get(key, []) -%}
+            {%- set state.ok = false -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- for style in ['cargo','polo','running','sports shoes','trench','floral','printed','striped','checked','oversized'] -%}
+        {%- if (' ' ~ style ~ ' ') in words -%}{%- set state.ok = false -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if key == 'jacket' and ' blazer ' not in words -%}{%- set state.ok = false -%}{%- endif -%}
+    {{- key if state.ok else 'placeholder' -}}
+{%- endmacro %}
+
+{% macro product_photo(product, css_class='', style='') -%}
+    {%- set uploaded = product.image|default('', true) -%}
+    {%- set photo = stylelane_real_photo(product.name) -%}
+    {%- set placeholder = url_for('static', filename='images/automatic/placeholder.webp') -%}
+    {%- set photo_url = url_for('static', filename='images/products/' ~ uploaded) if uploaded else ((photo.remote or url_for('static', filename=photo.file)) if photo else placeholder) -%}
+    {% if not uploaded and photo and photo.remote and not credits_below %}<span style="display:inline-flex;align-items:center;gap:8px">{% endif %}<img class="{{ css_class }}" {% if style %}style="{{ style }}"{% endif %}
+         src="{{ photo_url }}"
+         alt="{{ product.name }}{% if not uploaded %} ({{ 'representative stock photograph' if photo else 'image unavailable' }}){% endif %}"
+         title="{{ 'Uploaded product photo' if uploaded else ('Representative stock photograph: ' ~ photo.credit if photo else 'Product photo not available') }}"
+         loading="lazy" decoding="async" data-fallback="{{ placeholder }}"
+         onerror="this.onerror=null;this.src=this.dataset.fallback;this.title='Product photo not available';">
+    {% if not uploaded and photo and photo.remote and not credits_below %}
+    <small style="width:104px;white-space:normal;overflow-wrap:anywhere;font:11px/1.4 Arial;text-align:left"><a href="{{ photo.profile }}">{{ photo.credit }}</a><br><a href="https://unsplash.com/?utm_source=stylelane&amp;utm_medium=referral">Unsplash</a></small></span>
+    {% endif %}
 {%- endmacro %}

@@ -1,3 +1,4 @@
+{% from "product_image.html" import product_photo with context %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -95,7 +96,7 @@
             {% endfor %}
         {% endwith %}
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
 
             <label>Product SKU</label>
             <input type="text"
@@ -130,7 +131,16 @@
                    value="{{ product.quantity if product else '' }}"
                    required>
 
-            <p style="font-size:14px;color:#52647a;background:#eff6ff;padding:12px;border-radius:8px;">A sample product image is selected automatically from the product name or category when you save. No image upload is needed.</p>
+            
+            <!-- STYLELANE_REAL_PRODUCT_PHOTO -->
+            <label for="product-image">Product photo</label>
+            {% if product %}
+                {{ product_photo(product, "", "width:112px;height:112px;object-fit:contain;border-radius:8px;margin-top:8px;") }}
+            {% endif %}
+            <input type="file" id="product-image" name="image"
+                   accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif">
+            <p style="font-size:13px;color:#52647a;margin-top:8px;">Select an actual photo of this product. {% if product %}Leave this empty to keep the saved photo.{% else %}If no photo is supplied, a matching sample or a neutral placeholder is shown.{% endif %}</p>
+
 
             <button type="submit">
                 Save Product
