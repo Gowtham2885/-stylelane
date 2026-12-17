@@ -12,3 +12,5 @@ enable_stylelane_sms*.py
 enable_unsplash.py
 improve_sneakers.py
 move.py
+database/*.db
+stylelane_local_photos.py
